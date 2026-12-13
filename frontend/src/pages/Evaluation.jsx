@@ -45,22 +45,22 @@ export default function Evaluation() {
   ];
 
   return (
-    <div className="space-y-6 animate-fadeIn">
+    <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-graphite-800">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-graphite-border">
         <div>
-          <h2 className="text-xl md:text-2xl font-extrabold text-white tracking-tight flex items-center space-x-2 font-mono">
-            <BarChart3 className="w-6 h-6 text-crimson-500" />
+          <h2 className="text-fluid-title font-extrabold text-slate-primary tracking-tight flex items-center space-x-2 font-mono">
+            <BarChart3 className="w-6 h-6 text-crimson-500 shrink-0" />
             <span>MODEL EVALUATION & BENCHMARKS</span>
           </h2>
-          <p className="text-xs md:text-sm text-slate-400 mt-1 font-mono">
+          <p className="text-xs text-slate-secondary mt-1 font-mono">
             Empirical benchmark metrics computed from 176 algorithm test iterations (Phase 7)
           </p>
         </div>
 
         <button
           onClick={fetchEvaluation}
-          className="p-2.5 rounded-xl bg-graphite-900 hover:bg-graphite-800 border border-graphite-700 text-slate-300 transition-colors self-start"
+          className="p-2.5 rounded-xl bg-graphite-surface hover:bg-graphite-elevated border border-graphite-border text-slate-secondary hover:text-slate-primary transition-all active:scale-[0.98] self-start"
           title="Refresh metrics"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
@@ -77,72 +77,76 @@ export default function Evaluation() {
         </div>
       </div>
 
-      {/* Metrics Stat Cards */}
+      {/* Metrics Stat Cards with Count-Up */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard
           title="Accuracy"
-          value={summary ? `${summary.accuracy.toFixed(1)}%` : '100.0%'}
+          value={summary ? summary.accuracy : 100}
           subtitle="Overall Classification"
           icon={Award}
-          color="allowed"
+          color="success"
+          trend="100%"
         />
         <StatCard
           title="Precision"
-          value={summary ? `${summary.precision.toFixed(1)}%` : '100.0%'}
+          value={summary ? summary.precision : 100}
           subtitle="Zero False Accepts (FP=0)"
           icon={CheckCircle2}
-          color="crimson"
+          color="primary"
+          trend="100%"
         />
         <StatCard
           title="Recall"
-          value={summary ? `${summary.recall.toFixed(1)}%` : '100.0%'}
+          value={summary ? summary.recall : 100}
           subtitle="Zero False Rejects (FN=0)"
           icon={Layers}
-          color="amber"
+          color="warning"
+          trend="100%"
         />
         <StatCard
           title="F1-Score"
-          value={summary ? `${summary.f1_score.toFixed(1)}%` : '100.0%'}
+          value={summary ? summary.f1_score : 100}
           subtitle="Harmonic Mean"
           icon={BarChart3}
-          color="allowed"
+          color="success"
+          trend="1.000"
         />
       </div>
 
       {/* Confusion Matrix Numbers */}
-      <div className="p-6 rounded-2xl bg-graphite-900 border border-graphite-800 shadow-xl">
-        <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono mb-4">
+      <div className="p-6 rounded-2xl surface-card border border-graphite-border shadow-tactical-lg">
+        <h3 className="text-xs font-bold text-slate-primary uppercase tracking-wider font-mono mb-4">
           Binary Classification Breakdown (Threshold: {summary?.threshold ?? 0.50})
         </h3>
         
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono">
-          <div className="p-4 rounded-xl bg-graphite-950 border border-status-allowed/40 text-center">
-            <span className="text-[11px] text-slate-400 font-bold uppercase">True Positive (TP)</span>
-            <p className="text-2xl font-bold text-status-allowed mt-1">{summary?.tp ?? 88}</p>
-            <p className="text-[10px] text-slate-400 mt-0.5">Residents Admitted</p>
+          <div className="p-4 rounded-xl bg-graphite-bg border border-status-success/40 text-center">
+            <span className="text-[11px] text-slate-secondary font-bold uppercase">True Positive (TP)</span>
+            <p className="text-2xl font-bold text-status-success mt-1">{summary?.tp ?? 88}</p>
+            <p className="text-[10px] text-slate-muted mt-0.5">Residents Admitted</p>
           </div>
-          <div className="p-4 rounded-xl bg-graphite-950 border border-graphite-700 text-center">
-            <span className="text-[11px] text-slate-400 font-bold uppercase">True Negative (TN)</span>
-            <p className="text-2xl font-bold text-white mt-1">{summary?.tn ?? 88}</p>
-            <p className="text-[10px] text-slate-400 mt-0.5">Intruders Blocked</p>
+          <div className="p-4 rounded-xl bg-graphite-bg border border-graphite-border text-center">
+            <span className="text-[11px] text-slate-secondary font-bold uppercase">True Negative (TN)</span>
+            <p className="text-2xl font-bold text-slate-primary mt-1">{summary?.tn ?? 88}</p>
+            <p className="text-[10px] text-slate-muted mt-0.5">Intruders Blocked</p>
           </div>
-          <div className="p-4 rounded-xl bg-graphite-950 border border-status-rejected/40 text-center">
-            <span className="text-[11px] text-slate-400 font-bold uppercase">False Positive (FP)</span>
-            <p className="text-2xl font-bold text-status-rejected mt-1">{summary?.fp ?? 0}</p>
-            <p className="text-[10px] text-slate-400 mt-0.5">False Accepts</p>
+          <div className="p-4 rounded-xl bg-graphite-bg border border-crimson-600/40 text-center">
+            <span className="text-[11px] text-slate-secondary font-bold uppercase">False Positive (FP)</span>
+            <p className="text-2xl font-bold text-crimson-400 mt-1">{summary?.fp ?? 0}</p>
+            <p className="text-[10px] text-slate-muted mt-0.5">False Accepts</p>
           </div>
-          <div className="p-4 rounded-xl bg-graphite-950 border border-status-warning/40 text-center">
-            <span className="text-[11px] text-slate-400 font-bold uppercase">False Negative (FN)</span>
+          <div className="p-4 rounded-xl bg-graphite-bg border border-status-warning/40 text-center">
+            <span className="text-[11px] text-slate-secondary font-bold uppercase">False Negative (FN)</span>
             <p className="text-2xl font-bold text-status-warning mt-1">{summary?.fn ?? 0}</p>
-            <p className="text-[10px] text-slate-400 mt-0.5">False Rejects</p>
+            <p className="text-[10px] text-slate-muted mt-0.5">False Rejects</p>
           </div>
         </div>
       </div>
 
       {/* Generated Graphical Visualizations */}
-      <div className="p-6 rounded-2xl bg-graphite-900 border border-graphite-800 shadow-xl space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-graphite-800">
-          <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center space-x-2">
+      <div className="p-6 rounded-2xl surface-card border border-graphite-border shadow-tactical-lg space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-graphite-border">
+          <h3 className="text-xs font-bold text-slate-primary uppercase tracking-wider font-mono flex items-center space-x-2">
             <ImageIcon className="w-4 h-4 text-crimson-500" />
             <span>Matplotlib Benchmark Graphs</span>
           </h3>
@@ -153,10 +157,10 @@ export default function Evaluation() {
               <button
                 key={p.id}
                 onClick={() => setActiveTab(p.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all active:scale-[0.98] ${
                   activeTab === p.id 
-                    ? 'bg-crimson-600 text-white shadow-md shadow-crimson-600/30 border border-crimson-500/50' 
-                    : 'bg-graphite-950 text-slate-400 hover:text-white border border-graphite-800'
+                    ? 'bg-crimson-600 text-white shadow-glow-crimson border border-crimson-500/50' 
+                    : 'bg-graphite-bg text-slate-secondary hover:text-slate-primary border border-graphite-border'
                 }`}
               >
                 {p.name}
@@ -166,11 +170,11 @@ export default function Evaluation() {
         </div>
 
         {/* Display Active Chart */}
-        <div className="rounded-xl bg-graphite-950 p-4 border border-graphite-800 flex items-center justify-center min-h-[380px]">
+        <div className="rounded-xl bg-black/60 p-4 border border-graphite-border flex items-center justify-center min-h-[380px]">
           <img
             src={evaluationApi.getPlotUrl(activeTab)}
             alt={activeTab}
-            className="max-h-[460px] object-contain rounded-lg shadow-xl"
+            className="max-h-[460px] object-contain rounded-lg shadow-tactical"
             onError={(e) => {
               e.target.style.display = 'none';
             }}

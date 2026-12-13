@@ -15,7 +15,10 @@ import {
   UserX,
   Gauge,
   Info,
-  Radio
+  Radio,
+  Eye,
+  Crosshair,
+  Lock
 } from 'lucide-react';
 import Badge from '../components/common/Badge';
 import Alert from '../components/common/Alert';
@@ -137,34 +140,41 @@ export default function LiveGate() {
   const isAllowed = decision?.decision === 'ENTRY ALLOWED';
   const isRejected = decision?.decision === 'ENTRY REJECTED';
 
+  // Distance ratio relative to threshold (0.0 to 1.0)
+  const distance = decision?.distance;
+  const threshold = gateConfig.threshold || 0.50;
+  const distanceRatio = distance !== null && distance !== undefined 
+    ? Math.min(Math.max((distance / (threshold * 1.5)) * 100, 5), 100) 
+    : 0;
+
   return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-graphite-800">
+    <div className="space-y-6 animate-fade-in">
+      {/* Header Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-graphite-border">
         <div>
-          <h2 className="text-xl md:text-2xl font-extrabold text-white tracking-tight flex items-center space-x-2 font-mono">
-            <Video className="w-6 h-6 text-crimson-500" />
-            <span>LIVE SURVEILLANCE GATE</span>
+          <h2 className="text-fluid-title font-extrabold text-slate-primary tracking-tight flex items-center space-x-2.5 font-mono">
+            <Video className="w-6 h-6 text-crimson-500 shrink-0" />
+            <span>LIVE SURVEILLANCE GATE CONSOLE</span>
           </h2>
-          <p className="text-xs md:text-sm text-slate-400 mt-1 font-mono">
-            Real-time optical access control with facial verification & instant threshold adaptation
+          <p className="text-xs text-slate-secondary mt-1 font-mono">
+            Real-time optical access control with facial verification & adaptive Euclidean cutoff
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Badge variant={gateConfig.camera_active ? 'allowed' : 'neutral'} size="sm">
-            {gateConfig.camera_active ? 'CAMERA ACTIVE' : 'CAMERA STANDBY'}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Badge variant={gateConfig.camera_active ? 'success' : 'neutral'} size="sm" pulse={gateConfig.camera_active}>
+            {gateConfig.camera_active ? 'CAM-01 ACTIVE' : 'CAM-01 STANDBY'}
           </Badge>
-          <Badge variant="crimson" size="sm">
+          <Badge variant="primary" size="sm">
             {gateConfig.resident_count} PROFILES CACHED
           </Badge>
           <button
             onClick={handleReloadDb}
             disabled={reloadingDb}
-            className="inline-flex items-center space-x-2 px-3 py-2 rounded-xl bg-graphite-900 hover:bg-graphite-800 border border-graphite-700 text-xs font-mono uppercase tracking-wider text-slate-300 transition-colors disabled:opacity-50"
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-graphite-surface hover:bg-graphite-elevated border border-graphite-border text-xs font-mono uppercase tracking-wider text-slate-primary transition-all active:scale-[0.98] disabled:opacity-50"
             title="Reload SQLite resident cache"
           >
-            <RefreshCw size={14} className={reloadingDb ? 'animate-spin' : ''} />
+            <RefreshCw size={13} className={reloadingDb ? 'animate-spin' : ''} />
             <span>Reload DB</span>
           </button>
         </div>
@@ -181,24 +191,35 @@ export default function LiveGate() {
       {/* Main Viewport & Real-time Telemetry Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left: Video Viewport (2 cols) */}
-        <div className="lg:col-span-2 rounded-2xl bg-graphite-900 border border-graphite-800 overflow-hidden shadow-2xl flex flex-col">
+        <div className="lg:col-span-2 rounded-2xl surface-card overflow-hidden shadow-tactical-lg flex flex-col relative group">
           {/* Top Video Header */}
-          <div className="p-4 bg-graphite-950 border-b border-graphite-800 flex items-center justify-between font-mono text-xs">
-            <div className="flex items-center space-x-2">
-              <span className={`w-2.5 h-2.5 rounded-full ${gateConfig.camera_active ? 'bg-status-allowed animate-pulse' : 'bg-slate-500'}`} />
-              <span className="font-bold text-white uppercase tracking-wider">
-                FEED: CAM-01 [PRIMARY PORTAL]
+          <div className="p-3.5 bg-graphite-sub/90 border-b border-graphite-border flex items-center justify-between font-mono text-xs">
+            <div className="flex items-center space-x-2.5">
+              <span className={`w-2.5 h-2.5 rounded-full ${gateConfig.camera_active ? 'bg-status-success animate-pulse' : 'bg-slate-muted'}`} />
+              <span className="font-bold text-slate-primary uppercase tracking-wider">
+                PORTAL-01 // FRONT OPTICAL SENSOR
               </span>
             </div>
             
-            <div className="flex items-center space-x-4 text-[11px] text-slate-400">
-              <span>FPS: {gateConfig.fps || '0.0'}</span>
-              <span>CUTOFF: {gateConfig.threshold.toFixed(2)}</span>
+            <div className="flex items-center space-x-4 text-[11px] text-slate-secondary">
+              <span>FPS: <strong className="text-slate-primary">{gateConfig.fps || '0.0'}</strong></span>
+              <span>CUTOFF: <strong className="text-crimson-400">{threshold.toFixed(2)}</strong></span>
             </div>
           </div>
 
-          {/* Viewport Display Area */}
+          {/* Viewport Display Area with Tactical HUD Reticles */}
           <div className="relative aspect-video bg-black flex items-center justify-center overflow-hidden">
+            {/* Tactical HUD Corner Reticles */}
+            <div className="hud-corner-tl" />
+            <div className="hud-corner-tr" />
+            <div className="hud-corner-bl" />
+            <div className="hud-corner-br" />
+
+            {/* Central Aiming Reticle (Subtle) */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
+              <Crosshair size={64} className="text-crimson-500" />
+            </div>
+
             {streaming && !streamError ? (
               <img
                 src={`${gateApi.getStreamUrl()}?t=${streamKeyRef.current}`}
@@ -210,28 +231,31 @@ export default function LiveGate() {
                 }}
               />
             ) : (
-              <div className="p-8 text-center max-w-md">
-                <div className="w-16 h-16 rounded-2xl bg-graphite-900 border border-graphite-800 flex items-center justify-center mx-auto mb-4 text-slate-400 shadow-xl">
-                  {streamError ? <AlertTriangle size={32} className="text-amber-400" /> : <Camera size={32} />}
+              <div className="p-8 text-center max-w-md relative z-10">
+                {/* Optical Scanline Animation */}
+                <div className="optical-scanline" />
+
+                <div className="w-16 h-16 rounded-2xl bg-graphite-surface border border-graphite-border flex items-center justify-center mx-auto mb-4 text-slate-secondary shadow-tactical">
+                  {streamError ? <AlertTriangle size={32} className="text-status-warning" /> : <Camera size={32} />}
                 </div>
 
-                <h4 className="text-base font-bold text-white font-mono">
-                  {streamError ? 'CAMERA FEED INTERRUPTED' : 'SURVEILLANCE FEED STANDBY'}
+                <h4 className="text-base font-bold text-slate-primary font-mono uppercase tracking-wider">
+                  {streamError ? 'CAM HARDWARE DISCONNECTED' : 'SURVEILLANCE SENSOR STANDBY'}
                 </h4>
-                <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                <p className="text-xs text-slate-secondary mt-2 leading-relaxed">
                   {streamError
-                    ? 'The video stream could not be acquired. Check camera permissions or ensure another program is not holding the webcam.'
-                    : 'Click "Activate Camera Feed" below to initiate the OpenCV webcam capture session and facial recognition pipeline.'}
+                    ? 'The camera capture stream could not be acquired. Ensure webcam permissions are granted and no other application holds the DirectShow device.'
+                    : 'Click "Activate Surveillance Feed" below to initialize OpenCV DirectShow frame capture and spatial gradient HOG recognition.'}
                 </p>
 
                 <div className="mt-5">
                   <button
                     onClick={handleStartCamera}
                     disabled={loadingCamera}
-                    className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs font-bold font-mono uppercase tracking-wider shadow-lg shadow-crimson-600/30 transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
+                    className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs font-bold font-mono uppercase tracking-wider shadow-glow-crimson transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
                   >
                     {loadingCamera ? <RefreshCw size={14} className="animate-spin" /> : <Play size={14} />}
-                    <span>Activate Camera Feed</span>
+                    <span>Activate Surveillance Feed</span>
                   </button>
                 </div>
               </div>
@@ -239,14 +263,14 @@ export default function LiveGate() {
           </div>
 
           {/* Bottom Feed Status & Controls Strip */}
-          <div className="p-4 bg-graphite-950 border-t border-graphite-800 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+          <div className="p-3.5 bg-graphite-sub/90 border-t border-graphite-border flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
             {/* Live Camera Controls */}
             <div className="flex items-center space-x-2">
               {!streaming ? (
                 <button
                   onClick={handleStartCamera}
                   disabled={loadingCamera}
-                  className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg bg-status-allowed hover:bg-emerald-600 text-white font-bold transition-all disabled:opacity-50"
+                  className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-status-success hover:bg-emerald-600 text-white font-bold transition-all active:scale-[0.98] shadow-sm disabled:opacity-50"
                 >
                   <Play size={13} />
                   <span>Start Camera</span>
@@ -255,7 +279,7 @@ export default function LiveGate() {
                 <button
                   onClick={handleStopCamera}
                   disabled={loadingCamera}
-                  className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg bg-crimson-600 hover:bg-crimson-500 text-white font-bold transition-all disabled:opacity-50"
+                  className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white font-bold transition-all active:scale-[0.98] shadow-sm disabled:opacity-50"
                 >
                   <Square size={13} />
                   <span>Stop Camera</span>
@@ -265,13 +289,13 @@ export default function LiveGate() {
 
             {/* Current Decision Pill */}
             <div className="flex items-center space-x-2">
-              <span className="text-slate-400">STATE:</span>
-              <span className={`px-2.5 py-1 rounded-md font-bold font-mono text-xs ${
+              <span className="text-slate-muted">VERIFICATION STATUS:</span>
+              <span className={`px-2.5 py-1 rounded-md font-bold font-mono text-xs transition-colors ${
                 isAllowed 
-                  ? 'bg-status-allowed/15 text-status-allowed border border-status-allowed/30' 
+                  ? 'bg-status-success/20 text-status-success border border-status-success/40' 
                   : isRejected 
-                  ? 'bg-status-rejected/15 text-status-rejected border border-status-rejected/30' 
-                  : 'bg-graphite-800 text-slate-300 border border-graphite-700'
+                  ? 'bg-crimson-600/20 text-crimson-400 border border-crimson-600/40' 
+                  : 'bg-graphite-elevated text-slate-secondary border border-graphite-border'
               }`}>
                 {gateConfig.gate_status}
               </span>
@@ -281,91 +305,107 @@ export default function LiveGate() {
 
         {/* Right: Decision Panel & Controls (1 col) */}
         <div className="space-y-6">
-          {/* Live Decision Card */}
-          <div className={`p-6 rounded-2xl bg-graphite-900 border shadow-xl transition-all ${
+          {/* Live Decision Card with Smooth State Transitions */}
+          <div className={`p-6 rounded-2xl surface-card shadow-tactical-lg transition-all duration-300 ${
             isAllowed 
-              ? 'border-status-allowed/40 tactical-glow-allowed' 
+              ? 'border-status-success/50 shadow-glow-success bg-status-success/5' 
               : isRejected 
-              ? 'border-status-rejected/40 tactical-glow-crimson' 
-              : 'border-graphite-800'
+              ? 'border-crimson-600/50 shadow-glow-crimson bg-crimson-600/5' 
+              : 'border-graphite-border'
           }`}>
-            <div className="flex items-center justify-between pb-3 border-b border-graphite-800">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-1.5 font-mono">
-                <Activity size={14} className="text-crimson-500" />
+            <div className="flex items-center justify-between pb-3 border-b border-graphite-border">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-secondary flex items-center space-x-1.5 font-mono">
+                <Activity size={14} className={isAllowed ? 'text-status-success' : isRejected ? 'text-crimson-500' : 'text-slate-muted'} />
                 <span>Verification Decision</span>
               </h3>
-              <Badge variant={isAllowed ? 'allowed' : isRejected ? 'rejected' : 'neutral'} size="xs">
+              <Badge variant={isAllowed ? 'success' : isRejected ? 'danger' : 'neutral'} size="xs" pulse={isAllowed || isRejected}>
                 {decision?.decision || 'STANDBY'}
               </Badge>
             </div>
 
-            <div className="mt-4 space-y-3">
-              {/* Entrant Name */}
-              <div className="flex items-center space-x-3 p-3 rounded-xl bg-graphite-950 border border-graphite-800">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+            <div className="mt-4 space-y-3.5">
+              {/* Entrant Name & Identity Box */}
+              <div className="flex items-center space-x-3 p-3.5 rounded-xl bg-graphite-bg border border-graphite-border">
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                   isAllowed 
-                    ? 'bg-status-allowed/15 text-status-allowed' 
+                    ? 'bg-status-success/20 text-status-success border border-status-success/30' 
                     : isRejected 
-                    ? 'bg-status-rejected/15 text-status-rejected' 
-                    : 'bg-graphite-800 text-slate-400'
+                    ? 'bg-crimson-600/20 text-crimson-400 border border-crimson-600/30' 
+                    : 'bg-graphite-surface text-slate-muted border border-graphite-border'
                 }`}>
-                  {isAllowed ? <UserCheck size={20} /> : <UserX size={20} />}
+                  {isAllowed ? <UserCheck size={22} /> : isRejected ? <UserX size={22} /> : <Eye size={22} />}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block font-mono">
-                    Entrant Identity
+                  <span className="text-[10px] uppercase tracking-wider text-slate-muted font-bold block font-mono">
+                    IDENTIFIED SUBJECT
                   </span>
-                  <p className="text-sm font-bold text-white truncate">
-                    {decision?.name || 'Awaiting face detection'}
+                  <p className="text-sm font-bold text-slate-primary truncate">
+                    {decision?.name || 'Awaiting optical acquisition'}
                   </p>
                   {decision?.resident_id && (
-                    <span className="text-xs font-mono text-crimson-400 font-bold">
-                      ID: {decision.resident_id}
+                    <span className="text-xs font-mono text-crimson-400 font-bold block mt-0.5">
+                      ENROLLED ID: {decision.resident_id}
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* Distance & Confidence Telemetry */}
-              <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                <div className="p-2.5 rounded-xl bg-graphite-950 border border-graphite-800">
-                  <span className="text-[10px] uppercase text-slate-400 block font-semibold">Face Distance</span>
-                  <span className="text-white font-bold">
-                    {decision?.distance !== null && decision?.distance !== undefined 
-                      ? `${decision.distance.toFixed(4)}` 
-                      : 'N/A'}
+              {/* Real Distance Telemetry & Progress */}
+              <div className="p-3 rounded-xl bg-graphite-bg border border-graphite-border space-y-2">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="text-[11px] text-slate-secondary">Euclidean Distance:</span>
+                  <span className="font-bold text-slate-primary">
+                    {distance !== null && distance !== undefined ? distance.toFixed(4) : 'N/A'}
                   </span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-graphite-950 border border-graphite-800">
-                  <span className="text-[10px] uppercase text-slate-400 block font-semibold">Match Confidence</span>
-                  <span className={`font-bold ${isAllowed ? 'text-status-allowed' : 'text-slate-400'}`}>
-                    {decision?.confidence ? `${(decision.confidence * 100).toFixed(1)}%` : '0.0%'}
-                  </span>
+                {/* Visual Distance Meter */}
+                <div className="w-full h-1.5 bg-graphite-surface rounded-full overflow-hidden">
+                  <div 
+                    className={`h-full transition-all duration-300 rounded-full ${
+                      isAllowed ? 'bg-status-success' : isRejected ? 'bg-crimson-500' : 'bg-slate-muted'
+                    }`}
+                    style={{ width: `${distanceRatio}%` }}
+                  />
+                </div>
+                <div className="flex justify-between text-[10px] font-mono text-slate-muted">
+                  <span>0.00 (Exact)</span>
+                  <span className="text-crimson-400">Cutoff: {threshold.toFixed(2)}</span>
+                  <span>1.00 (Divergent)</span>
                 </div>
               </div>
 
-              {/* Detection Multiplicity */}
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-graphite-950 border border-graphite-800 text-xs font-mono">
-                <span className="text-slate-400">Faces in Viewport:</span>
-                <span className="text-white font-bold">{gateConfig.faces_detected}</span>
+              {/* Match Confidence & Faces in Viewport */}
+              <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+                <div className="p-2.5 rounded-xl bg-graphite-bg border border-graphite-border">
+                  <span className="text-[10px] uppercase text-slate-muted block font-semibold">Match Confidence</span>
+                  <span className={`font-bold text-sm ${isAllowed ? 'text-status-success' : 'text-slate-secondary'}`}>
+                    {decision?.confidence ? `${(decision.confidence * 100).toFixed(1)}%` : '0.0%'}
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-graphite-bg border border-graphite-border">
+                  <span className="text-[10px] uppercase text-slate-muted block font-semibold">Faces in Frame</span>
+                  <span className="font-bold text-slate-primary text-sm">
+                    {gateConfig.faces_detected}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Threshold Tuning Box */}
-          <div className="p-6 rounded-2xl bg-graphite-900 border border-graphite-800 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-graphite-800">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-white flex items-center space-x-1.5 font-mono">
+          <div className="p-6 rounded-2xl surface-card shadow-tactical-lg space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-graphite-border">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-primary flex items-center space-x-1.5 font-mono">
                 <Sliders className="w-4 h-4 text-crimson-500" />
                 <span>Threshold Tuning</span>
               </h3>
-              <span className="text-xs font-mono font-bold text-crimson-400">
+              <span className="text-xs font-mono font-bold text-crimson-400 px-2 py-0.5 rounded-md bg-crimson-600/10 border border-crimson-600/20">
                 {sliderThreshold.toFixed(2)}
               </span>
             </div>
 
             <div className="space-y-2">
-              <div className="flex justify-between text-[11px] text-slate-400 font-mono">
+              <div className="flex justify-between text-[11px] text-slate-muted font-mono">
                 <span>0.10 (Strict)</span>
                 <span>0.50 (Default)</span>
                 <span>0.95 (Lenient)</span>
@@ -377,16 +417,16 @@ export default function LiveGate() {
                 step="0.05"
                 value={sliderThreshold}
                 onChange={(e) => setSliderThreshold(parseFloat(e.target.value))}
-                className="w-full h-2 bg-graphite-950 rounded-lg appearance-none cursor-pointer accent-crimson-600"
+                className="w-full h-2 bg-graphite-bg rounded-lg appearance-none cursor-pointer accent-crimson-600"
               />
             </div>
 
             <button
               onClick={handleThresholdSave}
               disabled={updatingThreshold}
-              className="w-full py-2 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs font-bold font-mono uppercase tracking-wider shadow-md shadow-crimson-600/20 transition-all disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs font-bold font-mono uppercase tracking-wider shadow-glow-crimson transition-all active:scale-[0.98] disabled:opacity-50"
             >
-              {updatingThreshold ? 'Updating...' : 'Save New Cutoff'}
+              {updatingThreshold ? 'Saving Hyperparameter...' : 'Commit New Cutoff'}
             </button>
           </div>
         </div>

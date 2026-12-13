@@ -2,51 +2,172 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-primary: #DC2626;
+  --color-bg: #101114;
+  --color-bg-sub: #181A20;
+  --color-surface: #20232B;
+  --color-surface-elevated: #282C37;
+  --color-border: #2A2E39;
+  --color-border-light: #3E4453;
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #A1A1AA;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+
+  /* Fluid Typography Scale */
+  --font-fluid-hero: clamp(1.5rem, 2.8vw + 0.8rem, 2.5rem);
+  --font-fluid-title: clamp(1.125rem, 1.8vw + 0.6rem, 1.75rem);
+  --font-fluid-stat: clamp(1.75rem, 2.5vw + 0.75rem, 2.75rem);
+  --font-fluid-body: clamp(0.8125rem, 0.4vw + 0.7rem, 0.9375rem);
+  --font-fluid-sm: clamp(0.7rem, 0.25vw + 0.65rem, 0.8125rem);
+
+  /* Fluid Spacing Scale */
+  --space-fluid-page: clamp(1rem, 2.5vw, 2rem);
+  --space-fluid-gap: clamp(0.75rem, 1.5vw, 1.5rem);
+  --space-fluid-card: clamp(1rem, 1.8vw, 1.5rem);
+}
+
 @layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
   body {
-    background-color: #0a0c10;
-    color: #f1f5f9;
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
   }
 
   ::selection {
-    background-color: #e11d48;
-    color: #ffffff;
+    background-color: var(--color-primary);
+    color: #FFFFFF;
   }
+
+  /* Accessibility Focus Rings */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Fluid Typography Classes */
+.text-fluid-hero { font-size: var(--font-fluid-hero); line-height: 1.15; }
+.text-fluid-title { font-size: var(--font-fluid-title); line-height: 1.25; }
+.text-fluid-stat { font-size: var(--font-fluid-stat); line-height: 1.1; }
+.text-fluid-body { font-size: var(--font-fluid-body); line-height: 1.5; }
+.text-fluid-sm { font-size: var(--font-fluid-sm); line-height: 1.4; }
+
+/* Fluid Spacing Classes */
+.p-fluid-page { padding: var(--space-fluid-page); }
+.p-fluid-card { padding: var(--space-fluid-card); }
+.gap-fluid { gap: var(--space-fluid-gap); }
+
+/* Tactical Glassmorphism & Surfaces */
+.surface-card {
+  background-color: rgba(32, 35, 43, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.surface-card:hover {
+  border-color: var(--color-border-light);
+}
+
+.surface-elevated {
+  background-color: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+}
+
+/* Tactical Viewport HUD Reticles */
+.hud-corner-tl {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  border-top: 2px solid #DC2626;
+  border-left: 2px solid #DC2626;
+  pointer-events: none;
+}
+.hud-corner-tr {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 18px;
+  height: 18px;
+  border-top: 2px solid #DC2626;
+  border-right: 2px solid #DC2626;
+  pointer-events: none;
+}
+.hud-corner-bl {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  border-bottom: 2px solid #DC2626;
+  border-left: 2px solid #DC2626;
+  pointer-events: none;
+}
+.hud-corner-br {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: 18px;
+  height: 18px;
+  border-bottom: 2px solid #DC2626;
+  border-right: 2px solid #DC2626;
+  pointer-events: none;
+}
+
+/* Tactical Optical Scanline */
+.optical-scanline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(220, 38, 38, 0.8) 50%, transparent 100%);
+  animation: scan 3s ease-in-out infinite;
+  pointer-events: none;
+  box-shadow: 0 0 12px rgba(220, 38, 38, 0.8);
 }
 
 /* Custom Tactical Scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0c10;
+  background: var(--color-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e232d;
+  background: var(--color-border);
   border-radius: 9999px;
+  transition: background 0.2s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #e11d48;
+  background: var(--color-primary);
 }
 
-/* Subtle Tactical Accents */
-.border-tactical {
-  border-color: #1e232d;
-}
-
-.tactical-card {
-  background-color: #11141a;
-  border: 1px solid #1e232d;
-}
-
-.tactical-glow-crimson {
-  box-shadow: 0 0 15px -3px rgba(225, 29, 72, 0.25);
-}
-
-.tactical-glow-allowed {
-  box-shadow: 0 0 15px -3px rgba(16, 185, 129, 0.25);
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .optical-scanline {
+    display: none;
+  }
 }

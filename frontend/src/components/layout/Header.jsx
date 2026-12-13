@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ShieldCheck, Clock, Activity, Menu, ShieldAlert } from 'lucide-react';
+import { ShieldCheck, Clock, Activity, Menu, ShieldAlert, Radio } from 'lucide-react';
 import { healthApi } from '../../services/api';
 
 const routeTitles = {
@@ -39,48 +39,49 @@ export default function Header({ collapsed, onMobileMenuToggle }) {
       }
     };
     check();
-    const interval = setInterval(check, 10000);
+    const interval = setInterval(check, 8000);
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <header className="sticky top-0 z-20 h-16 bg-graphite-950/90 backdrop-blur-md border-b border-graphite-800 px-4 md:px-8 flex items-center justify-between">
+    <header className="sticky top-0 z-20 h-16 bg-graphite-bg/85 backdrop-blur-xl border-b border-graphite-border px-4 md:px-8 flex items-center justify-between">
       {/* Left Title & Mobile Hamburger */}
-      <div className="flex items-center space-x-3">
+      <div className="flex items-center space-x-3 min-w-0">
         <button
           onClick={onMobileMenuToggle}
-          className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-graphite-850 md:hidden"
+          className="p-2 rounded-xl text-slate-secondary hover:text-slate-primary hover:bg-graphite-surface md:hidden shrink-0"
+          aria-label="Toggle navigation menu"
         >
           <Menu size={20} />
         </button>
-        <div>
-          <h1 className="text-sm md:text-base font-extrabold text-white tracking-wider font-mono flex items-center space-x-2">
-            <span className="w-1.5 h-3.5 bg-crimson-600 inline-block rounded-xs" />
-            <span>{current.title}</span>
+        <div className="min-w-0">
+          <h1 className="text-fluid-title font-extrabold text-slate-primary tracking-wide font-mono flex items-center space-x-2 truncate">
+            <span className="w-1.5 h-3.5 bg-crimson-600 inline-block rounded-xs shrink-0" />
+            <span className="truncate">{current.title}</span>
           </h1>
-          <p className="text-[10px] text-slate-400 font-mono tracking-widest uppercase hidden sm:block">
+          <p className="text-[10px] text-slate-muted font-mono tracking-widest uppercase hidden sm:block truncate">
             {current.subtitle}
           </p>
         </div>
       </div>
 
       {/* Right Telemetry */}
-      <div className="flex items-center space-x-3">
+      <div className="flex items-center space-x-3 shrink-0">
         {/* Tactical Live Clock */}
-        <div className="hidden lg:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-graphite-900 border border-graphite-800 text-xs text-slate-200 font-mono">
-          <Clock size={13} className="text-amber-400" />
+        <div className="hidden lg:flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-graphite-surface border border-graphite-border text-xs text-slate-primary font-mono shadow-sm">
+          <Clock size={13} className="text-status-warning" />
           <span className="tracking-widest">{time}</span>
         </div>
 
         {/* System Health Status Indicator */}
-        <div className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg border text-xs font-mono font-bold tracking-wider ${
+        <div className={`flex items-center space-x-2 px-3 py-1.5 rounded-xl border text-xs font-mono font-bold tracking-wider ${
           online 
-            ? 'bg-status-allowed/10 border-status-allowed/30 text-status-allowed' 
+            ? 'bg-status-success/10 border-status-success/30 text-status-success' 
             : 'bg-crimson-600/10 border-crimson-600/30 text-crimson-500'
         }`}>
-          <span className={`w-2 h-2 rounded-full ${online ? 'bg-status-allowed animate-pulse' : 'bg-crimson-600'}`} />
+          <span className={`w-2 h-2 rounded-full ${online ? 'bg-status-success animate-pulse' : 'bg-crimson-600'}`} />
           <span className="text-[10px] uppercase">
-            {online ? 'GATE ONLINE' : 'DISCONNECTED'}
+            {online ? 'SURVEILLANCE ONLINE' : 'DISCONNECTED'}
           </span>
         </div>
       </div>

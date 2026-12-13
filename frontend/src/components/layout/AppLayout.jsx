@@ -7,15 +7,16 @@ export default function AppLayout({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-graphite-950 text-slate-100 flex selection:bg-crimson-600 selection:text-white">
+    <div className="min-h-screen min-h-[100dvh] bg-graphite-bg text-slate-primary flex selection:bg-crimson-600 selection:text-white overflow-x-hidden">
       {/* Sidebar for Desktop */}
       <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
       {/* Mobile Drawer Overlay */}
       {mobileOpen && (
         <div 
-          className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-40 bg-black/80 backdrop-blur-md md:hidden transition-opacity"
           onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
         />
       )}
 
@@ -29,7 +30,7 @@ export default function AppLayout({ children }) {
           collapsed={collapsed} 
           onMobileMenuToggle={() => setMobileOpen(!mobileOpen)} 
         />
-        <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-fluid-page max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>
